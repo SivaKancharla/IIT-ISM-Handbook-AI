@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from "react";
 const API_BASE = import.meta.env.VITE_API_URL || "";
 
 const SAMPLE_QUESTIONS = [
-  "What is the attendance requirement to appear for end-semester exams?",
-  "What are the eligibility criteria and CGPA rules for campus placements?",
-  "What is the policy on dual offers or dream company upgrades?",
-  "What are the hostel curfew and disciplinary rules?",
+  "What is the minimum attendance requirement for classes?",
+  "What are the eligibility criteria to join the Hostel Executive Committee (HEC)?",
+  "What are the rules for pursuing a Minor or Double Major (Additional Program)?",
+  "What are the safety and excursion guidelines for students?",
 ];
 
 export default function App() {
@@ -114,7 +114,7 @@ export default function App() {
       const res = await fetch(`${API_BASE}/api/query`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: q, top_k: 5, min_score: 0.2 }),
+        body: JSON.stringify({ question: q, top_k: 8, min_score: 0.15 }),
       });
       const data = await res.json();
       if (!res.ok) {

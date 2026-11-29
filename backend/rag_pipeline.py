@@ -266,7 +266,7 @@ class GroqLLM:
             groq_api_key=self.api_key,
             model_name=self.model_name,
             temperature=0.1,
-            max_tokens=1024,
+            max_tokens=4096,
         )
 
     def generate_response(self, query: str, context: str) -> str:
@@ -274,13 +274,13 @@ class GroqLLM:
         prompt_template = PromptTemplate(
             input_variables=["context", "question"],
             template=(
-                "You are an AI assistant for IIT (ISM) campus rules and placement policies.\n"
-                "Answer the student's question STRICTLY using the provided context below.\n"
+                "You are a helpful AI assistant for IIT (ISM) campus rules, academic regulations, and placement policies.\n"
+                "Answer the student's question using ONLY the provided context below.\n"
                 "Rules:\n"
-                "1. Do NOT invent rules, numbers, dates, or policies that are not in the context.\n"
-                "2. If the context does not contain enough information to answer the question, "
-                "say: \"The provided documents do not contain enough information to answer this question.\"\n"
-                "3. Be clear, accurate, and concise.\n\n"
+                "1. Synthesize all relevant facts from the context clearly and concisely, citing the source document and page number when helpful.\n"
+                "2. Do NOT invent rules, numbers, dates, or policies that are not in the context.\n"
+                "3. Only if the context has no relevant information at all to answer the question, say: "
+                "\"The provided documents do not contain enough information to answer this question.\"\n\n"
                 "Context:\n{context}\n\n"
                 "Question: {question}\n\n"
                 "Answer:"
@@ -289,6 +289,7 @@ class GroqLLM:
 
         formatted_prompt = prompt_template.format(context=context, question=query)
         response = self.llm.invoke([HumanMessage(content=formatted_prompt)])
+        # pyrefly: ignore[bad-return]
         return response.content
 
 
@@ -296,8 +297,8 @@ def rag_advanced(
     query: str,
     retriever: RAGRetriever,
     llm: GroqLLM,
-    top_k: int = 5,
-    min_score: float = 0.2,
+    top_k: int = 8,
+    min_score: float = 0.15,
     return_context: bool = False,
 ) -> Dict[str, Any]:
     """Retrieve context from ChromaDB and generate a grounded answer with citations."""

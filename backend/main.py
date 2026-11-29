@@ -77,8 +77,8 @@ def get_llm() -> GroqLLM:
 
 class QueryRequest(BaseModel):
     question: str = Field(..., min_length=2, description="Student question")
-    top_k: int = Field(default=5, ge=1, le=10)
-    min_score: float = Field(default=0.2, ge=0.0, le=1.0)
+    top_k: int = Field(default=8, ge=1, le=15)
+    min_score: float = Field(default=0.15, ge=0.0, le=1.0)
 
 
 class SourceItem(BaseModel):
