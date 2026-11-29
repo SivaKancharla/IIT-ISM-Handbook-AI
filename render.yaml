@@ -3,7 +3,7 @@ services:
     name: iit-ism-handbook-ai-api
     runtime: python
     rootDir: backend
-    buildCommand: pip install --extra-index-url https://download.pytorch.org/whl/cpu torch && pip install -r requirements.txt
+    buildCommand: pip install -r requirements.txt
     startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     envVars:

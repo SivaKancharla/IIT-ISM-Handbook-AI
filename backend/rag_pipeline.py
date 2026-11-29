@@ -14,13 +14,13 @@ from typing import Any, Dict, List
 
 import chromadb
 import numpy as np
+from chromadb.utils.embedding_functions import ONNXMiniLM_L6_V2
 from dotenv import load_dotenv
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_core.messages import HumanMessage
 from langchain_core.prompts import PromptTemplate
 from langchain_groq import ChatGroq
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from sentence_transformers import SentenceTransformer
 
 load_dotenv()
 
@@ -82,28 +82,29 @@ def split_documents(
 # ---------------------------------------------------------------------------
 
 class EmbeddingManager:
-    """Handles document embedding generation using SentenceTransformer."""
+    """Handles document embedding generation using lightweight ONNX all-MiniLM-L6-v2."""
 
     def __init__(self, model_name: str = "all-MiniLM-L6-v2"):
         self.model_name = model_name
-        self.model: SentenceTransformer = self._load_model()
+        self.model: ONNXMiniLM_L6_V2 = self._load_model()
 
-    def _load_model(self) -> SentenceTransformer:
-        """Load the SentenceTransformer model."""
-        print(f"Loading embedding model: {self.model_name}")
-        model = SentenceTransformer(self.model_name)
-        print(
-            f"Model loaded successfully. Embedding dimension: "
-            f"{model.get_embedding_dimension()}"
-        )
+    def _load_model(self) -> ONNXMiniLM_L6_V2:
+        """Load the ONNX all-MiniLM-L6-v2 embedding model."""
+        print(f"Loading ONNX embedding model: {self.model_name}")
+        model = ONNXMiniLM_L6_V2()
+        print("ONNX embedding model loaded successfully (384-dim).")
         return model
 
     def generate_embeddings(self, texts: List[str]) -> np.ndarray:
-        """Generate embeddings for a list of texts."""
+        """Generate embeddings for a list of texts in small batches."""
         if not texts:
             return np.array([])
-        embeddings = self.model.encode(texts, show_progress_bar=False)
-        return np.asarray(embeddings)
+        all_embeddings: List[Any] = []
+        batch_size = 32
+        for start in range(0, len(texts), batch_size):
+            batch = texts[start : start + batch_size]
+            all_embeddings.extend(self.model(batch))
+        return np.asarray(all_embeddings, dtype=np.float32)
 
 
 # ---------------------------------------------------------------------------

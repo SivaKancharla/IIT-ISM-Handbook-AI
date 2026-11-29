@@ -98,6 +98,15 @@ class QueryResponse(BaseModel):
 # Endpoints
 # ---------------------------------------------------------------------------
 
+@app.get("/")
+def root():
+    return {
+        "service": "IIT (ISM) Handbook & Placement Policy RAG API",
+        "status": "ok",
+        "docs": "/docs",
+    }
+
+
 @app.get("/api/health")
 def health_check():
     return {
