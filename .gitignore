@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.env
+backend/.env
+
+# Vector DB & local uploads (keep repo clean; users ingest their own PDFs or commit sample PDFs if desired)
+backend/data/vector_store/
+
+# Node / React
+frontend/node_modules/
+frontend/dist/
+.DS_Store
