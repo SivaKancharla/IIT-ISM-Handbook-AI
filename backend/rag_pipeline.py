@@ -175,6 +175,7 @@ class VectorStore:
             self.collection.add(
                 ids=ids[start:end],
                 embeddings=embeddings_list[start:end],
+                # pyrefly: ignore[bad-argument-type]
                 metadatas=metadatas[start:end],
                 documents=documents_text[start:end],
             )
