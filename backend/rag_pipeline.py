@@ -86,22 +86,20 @@ class EmbeddingManager:
 
     def __init__(self, model_name: str = "all-MiniLM-L6-v2"):
         self.model_name = model_name
-        self.model = None
-        self._load_model()
+        self.model: SentenceTransformer = self._load_model()
 
-    def _load_model(self):
+    def _load_model(self) -> SentenceTransformer:
         """Load the SentenceTransformer model."""
         print(f"Loading embedding model: {self.model_name}")
-        self.model = SentenceTransformer(self.model_name)
+        model = SentenceTransformer(self.model_name)
         print(
             f"Model loaded successfully. Embedding dimension: "
-            f"{self.model.get_sentence_embedding_dimension()}"
+            f"{model.get_embedding_dimension()}"
         )
+        return model
 
     def generate_embeddings(self, texts: List[str]) -> np.ndarray:
         """Generate embeddings for a list of texts."""
-        if not self.model:
-            raise ValueError("Embedding model not loaded")
         if not texts:
             return np.array([])
         embeddings = self.model.encode(texts, show_progress_bar=False)
@@ -122,12 +120,6 @@ class VectorStore:
     ):
         self.collection_name = collection_name
         self.persist_directory = persist_directory
-        self.client = None
-        self.collection = None
-        self._initialize_store()
-
-    def _initialize_store(self):
-        """Initialize ChromaDB client and collection using cosine distance."""
         os.makedirs(self.persist_directory, exist_ok=True)
         self.client = chromadb.PersistentClient(path=self.persist_directory)
         self.collection = self.client.get_or_create_collection(
@@ -224,7 +216,12 @@ class RAGRetriever:
         )
 
         retrieved_docs: List[Dict[str, Any]] = []
-        if results["documents"] and results["documents"][0]:
+        if (
+            results["documents"]
+            and results["documents"][0]
+            and results["metadatas"]
+            and results["distances"]
+        ):
             documents = results["documents"][0]
             metadatas = results["metadatas"][0]
             distances = results["distances"][0]
